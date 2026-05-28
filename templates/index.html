@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RUN SQL</title>
+    <style>
+        .download-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px auto;
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            background: #28a745;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        body { font-family: Arial, sans-serif; background: #f9f9f9; padding: 30px; }
+        h1 { text-align: center; color: #333; }
+        form { margin: 20px auto; text-align: center; }
+        textarea { width: 80%; height: 120px; font-family: monospace; padding: 10px; }
+        button { padding: 10px 20px; margin-top: 10px; cursor: pointer; }
+        .error { color: red; text-align: center; margin-top: 10px; }
+        #loading { display: none; text-align: center; margin-top: 20px; }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #333;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="main-content" style="display:none;">
+        <h1>RUN SQL</h1>
+
+        <form id="sql-form" method="post" action="/run">
+            <textarea name="sql_query" placeholder="Write your SELECT query here...">{{ sql_query or '' }}</textarea><br>
+            <button type="submit">Run Query</button>
+        </form>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <p>Running query...</p>
+        </div>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if csv_data %}
+            <div style="text-align:center; margin: 10px;">
+                <a class="download-btn"
+                   download="query_results.csv"
+                   href="data:text/csv;base64,{{ csv_data }}">⬇ Download CSV</a>
+            </div>
+
+            <div style="text-align:center; margin: 10px;">
+                <a class="download-btn"
+                   download="db_schema.txt"
+                   href="/static/db_schema.txt">⬇ Download Schema</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="login-error" style="display:none; text-align:center; margin-top:40px;">
+        <h2>
+            Please <a href="https://inrbonds.com/quickInvest/Login?nextScreen=https%3A%2F%2Ftest.inrbonds.com%2Fwdm" target="_blank" style="color:#1d7ed8;text-decoration:underline;">login to inrbonds.com</a> to view this page.
+        </h2>
+    </div>
+
+    <script>
+        let isAuthenticated = false;
+
+        // Check authentication on page load
+        function checkAuth() {
+            return fetch('https://inrbonds.com/api/user/auth/login', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: '', password: ''})
+            })
+            .then(r => r.json())
+            .then(d => {
+                console.log(d);
+                if (d && d.user) {
+                    isAuthenticated = true;
+                    document.getElementById('main-content').style.display = 'block';
+                    return true;
+                } else {
+                    isAuthenticated = false;
+                    document.getElementById('login-error').style.display = 'block';
+                    return false;
+                }
+            })
+            .catch(e => {
+                isAuthenticated = false;
+                document.getElementById('login-error').style.display = 'block';
+                console.log('Error:', e);
+                return false;
+            });
+        }
+
+        // Initial auth check
+        checkAuth();
+
+        // Handle form submission with auth check
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('sql-form');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show loading spinner
+                document.getElementById("loading").style.display = "block";
+                
+                // Re-check authentication before submitting
+                checkAuth().then(authenticated => {
+                    if (authenticated) {
+                        // If authenticated, submit the form
+                        form.submit();
+                    } else {
+                        // If not authenticated, hide loading and show error
+                        document.getElementById("loading").style.display = "none";
+                        document.getElementById('main-content').style.display = 'none';
+                        document.getElementById('login-error').style.display = 'block';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

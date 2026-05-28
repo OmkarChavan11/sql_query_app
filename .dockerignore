@@ -1,0 +1,11 @@
+pycache/
+*.pyc
+*.pyo
+*.log
+*.txt
+.env
+.git
+schema[1].txt
+sql_queries.log
+'app copy.py'
+

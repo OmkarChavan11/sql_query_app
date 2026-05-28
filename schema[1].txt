@@ -1,0 +1,92 @@
+CREATE TABLE issuers (
+    issuer_id       INTEGER NOT NULL PRIMARY KEY DEFAULT nextval('issuers_issuer_id_seq'::regclass),
+    issuer_name     VARCHAR(255) NOT NULL UNIQUE,
+    business_sector VARCHAR(100),
+    short_name      VARCHAR(100),
+    rating          VARCHAR(50),
+    rating_agency   VARCHAR(100),
+    rating_date     DATE
+);
+
+
+
+CREATE TABLE bond_issuances (
+    isin                         VARCHAR(12) NOT NULL PRIMARY KEY,
+    issuer_name                  VARCHAR(255),
+    allotment_date               DATE,
+    maturity_date                DATE,
+    frequency_of_interestpayment VARCHAR(50),
+    coupon                       NUMERIC(5,2),
+    face_value                   NUMERIC(18,2),
+    flags                        VARCHAR(255),
+    description                  VARCHAR(500),
+    size                         NUMERIC(18,2),
+    calldate                     DATE,
+    putdate                      DATE,
+    lty                          NUMERIC(5,2),
+    ltd                          DATE,
+    ltv                          NUMERIC(18,2),
+    ltp                          NUMERIC(4,2),
+    listing                      BOOLEAN,
+    issuer_id                    INTEGER,
+    CONSTRAINT UNIQUE (isin),
+    
+    CONSTRAINT FOREIGN KEY (issuer_id) REFERENCES issuers(issuer_id)
+);
+
+
+
+nse/bse 
+
+CREATE TABLE nse_trade_data (
+    seller_deal_type      VARCHAR(50),
+    buyer_deal_type       VARCHAR(50),
+    isin                  VARCHAR(12) NOT NULL,
+    listed_security       BOOLEAN,
+    issuer_name           VARCHAR(255),
+    coupon                NUMERIC(6,4),
+    description           VARCHAR(500),
+    wap                   NUMERIC(7,4) NOT NULL,
+    way                   NUMERIC(6,4) NOT NULL,
+    yield_type            VARCHAR(10),
+    outside_yield_range   VARCHAR(10),
+    put_call_date         DATE,
+    volume                NUMERIC(18,2) NOT NULL,
+    date                  DATE NOT NULL,
+    settlement_date       DATE,
+    rfq_status            VARCHAR(50),
+    remarks               TEXT,
+    settlement_status     VARCHAR(50),
+    source                VARCHAR(50) NOT NULL,
+
+    CONSTRAINT  FOREIGN KEY (isin) REFERENCES bond_issuances(isin)
+);
+
+
+
+nse/bse error
+
+CREATE TABLE nse_err_data (
+    seller_deal_type     TEXT,
+    buyer_deal_type      TEXT,
+    isin                 TEXT,
+    listed_security      TEXT,
+    issuer_name          TEXT,
+    coupon               TEXT,
+    description          TEXT,
+    wap                  TEXT,
+    way                  TEXT,
+    yield_type           TEXT,
+    outside_yield_range  TEXT,
+    put_call_date        TEXT,
+    volume               TEXT,
+    trade_date_time      TEXT,
+    settlement_date      TEXT,
+    rfq_status           TEXT,
+    remarks              TEXT,
+    settlement_status    TEXT,
+    source               TEXT,
+    date                 TEXT,
+    error_message        TEXT,
+    error_timestamp      TIMESTAMP
+);

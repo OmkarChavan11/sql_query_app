@@ -1,0 +1,8 @@
+fastapi
+gunicorn
+uvicorn[standard]
+psycopg[binary]
+pandas
+httpx
+python-dotenv
+jinja2
